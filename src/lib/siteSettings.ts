@@ -521,7 +521,7 @@ export const settingDefaults: SiteSettings = {
 			{ image: 'https://nyoemii.dev/media/img/button.png', href: 'https://nyoemii.dev/', alt: "noemi's puppyhouse", pixelated: true },
 			{ image: '/centaurea.gif', href: 'https://centaurea.ee/', alt: 'centaurea', pixelated: false }
 		],
-		mine: { image: 'https://sundei.ee/sfa.gif', alt: 'the house of kwanmendments' },
+		mine: { image: 'https://sundei.ee/sfa.gif', alt: 'this site is ryo approved' },
 		webring: { name: '', home: '', prev: '', next: '' }
 	},
 	about: {
