@@ -20,6 +20,7 @@
 	import { lanyard } from '$lib/lanyard';
 	import { app } from '$lib/components/site/app';
 	import { stickyAside } from '$lib/components/site/sticky';
+	import { rememberUnlock } from '$lib/secret';
 
 	export let about: AboutSettings | null;
 	$: page = about ?? settingDefaults.about;
@@ -33,6 +34,7 @@
 		try {
 			const unlocked = localStorage.getItem('trans-unlocked') === '1' || JSON.parse(localStorage.getItem('themes-unlocked') ?? '[]').includes('trans');
 			if (!unlocked) return;
+			rememberUnlock(); // before asking, in case the layout hasn't set it yet
 			const res = await fetch('/api/site/aboutAlt');
 			if (res.ok) altBio = (await res.json()).bio || '';
 		} catch {}

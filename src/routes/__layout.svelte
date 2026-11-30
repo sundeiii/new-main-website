@@ -5,6 +5,7 @@
 	import { cubicOut } from 'svelte/easing';
 	import { browser } from '$app/env';
 	import { goto, prefetch } from '$app/navigation';
+	import { rememberUnlock } from '$lib/secret';
 	import CursorTrail from '$lib/components/CursorTrail.svelte';
 	import Seasonal, { snowOff, snowSeason, toggleSnow } from '$lib/components/site/Seasonal.svelte';
 	import Nav from '$lib/components/site/Nav.svelte';
@@ -203,6 +204,7 @@
 			unlocked = [...unlocked, themeParam];
 			localStorage.setItem('themes-unlocked', JSON.stringify(unlocked));
 		}
+		if (themeParam === 'trans') rememberUnlock();
 		if (themeId !== themeParam) setTheme(themeParam);
 	}
 
@@ -211,6 +213,7 @@
 	function unlockTrans() {
 		transUnlocked = true;
 		localStorage.setItem('trans-unlocked', '1');
+		rememberUnlock();
 		if (themes.some((t) => t.id === 'trans')) setTheme('trans');
 		transToast = true;
 		setTimeout(() => (transToast = false), 4000);
@@ -403,6 +406,8 @@
 			}
 			unlocked = JSON.parse(localStorage.getItem('themes-unlocked') ?? '[]');
 		} catch {}
+		// People who unlocked it before the cookie existed get it now.
+		if (transUnlocked || unlocked.includes('trans')) rememberUnlock();
 		fetch('/api/site/themes')
 			.then((r) => (r.ok ? r.json() : null))
 			.then((d) => {
