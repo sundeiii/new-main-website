@@ -519,7 +519,8 @@ export const settingDefaults: SiteSettings = {
 		items: [
 			{ image: '/advelosbutton.gif', href: 'https://advelos.moe', alt: 'advelos!!', pixelated: false },
 			{ image: 'https://nyoemii.dev/media/img/button.png', href: 'https://nyoemii.dev/', alt: "noemi's puppyhouse", pixelated: true },
-			{ image: '/centaurea.gif', href: 'https://centaurea.ee/', alt: 'centaurea', pixelated: false }
+			{ image: '/centaurea.gif', href: 'https://centaurea.ee/', alt: 'centaurea', pixelated: false },
+			{ image: 'https://qwq.sh/88x31/hazelcaffe.png', href: 'https://qwq.sh', alt: "Hazel's website", pixelated: true }
 		],
 		mine: { image: 'https://sundei.ee/sfa.gif', alt: 'this site is ryo approved' },
 		webring: { name: '', home: '', prev: '', next: '' }

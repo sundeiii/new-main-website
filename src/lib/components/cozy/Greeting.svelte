@@ -32,7 +32,23 @@
 
 {#if text && ($cozy?.greeting ?? true)}
 	<p class="text-xs text-ocean-500 mb-1 flex items-center gap-1.5" in:fade={{ duration: 400 }}>
-		<span class="sparkle" aria-hidden="true">{$themeName === 'trans' ? '⚧' : $cozy?.seasonalTouches ?? true ? seasonGlyph() : '✦'}</span>{text}
+		{#if $themeName === 'trans'}
+			<!-- A tiny heart in the flag's five stripes (drawn, so it stays crisp at this size). -->
+			<svg class="sparkle still w-3.5 h-3 shrink-0" viewBox="0 0 24 21" aria-hidden="true">
+				<defs>
+					<linearGradient id="greet-flag" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="#5BCEFA" /><stop offset="0.2" stop-color="#5BCEFA" />
+						<stop offset="0.2" stop-color="#F5A9B8" /><stop offset="0.4" stop-color="#F5A9B8" />
+						<stop offset="0.4" stop-color="#FFFFFF" /><stop offset="0.6" stop-color="#FFFFFF" />
+						<stop offset="0.6" stop-color="#F5A9B8" /><stop offset="0.8" stop-color="#F5A9B8" />
+						<stop offset="0.8" stop-color="#5BCEFA" /><stop offset="1" stop-color="#5BCEFA" />
+					</linearGradient>
+				</defs>
+				<path d="M12 20.5 2.6 11.4A5.6 5.6 0 0 1 12 3.6a5.6 5.6 0 0 1 9.4 7.8Z" fill="url(#greet-flag)" />
+			</svg>
+		{:else}
+			<span class="sparkle" aria-hidden="true">{$cozy?.seasonalTouches ?? true ? seasonGlyph() : '✦'}</span>
+		{/if}{text}
 	</p>
 {/if}
 
@@ -40,6 +56,22 @@
 	.sparkle {
 		color: var(--trail-2, var(--accent));
 		animation: twinkle 3.2s ease-in-out infinite;
+	}
+	/* The heart beats softly instead of spinning like the sparkle. */
+	.sparkle.still {
+		animation-name: beat;
+		transform-origin: center;
+	}
+	@keyframes beat {
+		0%,
+		100% {
+			transform: scale(1);
+			opacity: 1;
+		}
+		50% {
+			transform: scale(0.85);
+			opacity: 0.75;
+		}
 	}
 	@keyframes twinkle {
 		0%,
