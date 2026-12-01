@@ -130,13 +130,40 @@
 
 	// customStatus moved to script so no inline type casts needed in template
 	$: customStatus = (d?.activities ?? []).find((a: Activity) => a.type === 4) ?? null;
+	// Links in the status become real links with a short label, so a long URL can't stretch the bubble.
+	function statusParts(text: string): { text: string; href?: string }[] {
+		return text.split(/(https?:\/\/[^\s]+)/g).filter(Boolean).map((part) => {
+			if (!/^https?:\/\//.test(part)) return { text: part };
+			try {
+				const u = new URL(part);
+				const label = (u.host.replace(/^www\./, '') + u.pathname.replace(/\/$/, '')).replace(/^(.{30}).+$/, '$1…');
+				return { text: label, href: u.href };
+			} catch {
+				return { text: part };
+			}
+		});
+	}
 
 	// ── filtered activities ────────────────────────────────────────────────
-	$: visibleActivities = (d?.activities ?? []).filter((a: Activity) =>
-		(a.type === 0 || a.type === 3) &&
-		a.application_id !== '782685898163617802' &&
-		!a.name.toLowerCase().includes('spotify')
+	$: visibleActivities = dedupeActivities(
+		(d?.activities ?? []).filter((a: Activity) =>
+			(a.type === 0 || a.type === 3) &&
+			a.application_id !== '782685898163617802' &&
+			!a.name.toLowerCase().includes('spotify')
+		)
 	);
+	// The same game can show up twice (e.g. Discord's own game detection next to the game's rich
+	// presence, both called "osu!"). Keep one per name: the one with the most to show.
+	function dedupeActivities(list: Activity[]) {
+		const richness = (a: Activity) => (a.details ? 2 : 0) + (a.state ? 2 : 0) + (a.assets ? 1 : 0);
+		const best = new Map<string, Activity>();
+		for (const a of list) {
+			const key = `${a.type}:${a.name.toLowerCase()}`;
+			const seen = best.get(key);
+			if (!seen || richness(a) > richness(seen)) best.set(key, a);
+		}
+		return list.filter((a) => best.get(`${a.type}:${a.name.toLowerCase()}`) === a);
+	}
 
 	let copied = false;
 
@@ -424,7 +451,11 @@
 						{:else if customStatus.emoji}
 							<span>{customStatus.emoji.name}</span>
 						{/if}
-						{#if customStatus.state}<span class="min-w-0">{customStatus.state}</span>{/if}
+						{#if customStatus.state}
+							<span class="min-w-0 [overflow-wrap:anywhere]"
+								>{#each statusParts(customStatus.state) as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer nofollow" title={part.href} class="underline decoration-ocean-400/60 underline-offset-2 hover:decoration-current">{part.text}</a>{:else}{part.text}{/if}{/each}</span
+							>
+						{/if}
 					</p>
 				{/if}
 			</div>
